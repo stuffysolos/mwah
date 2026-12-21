@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rising Hearts</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #fff0f5, #ffe6ed);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.floating-hearts {
+  position: relative;
+  width: 560px;
+  height: 560px;
+  margin-bottom: -48px;
+  z-index: 1;
+}
+
+.heart-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 280px;
+  height: 245px;
+  cursor: default;
+  z-index: 5;
+  overflow: hidden;
+}
+
+.heart-container.burst-pop {
+  animation: heartBurstPulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes heartBurstPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  35% {
+    transform: translate(-50%, -50%) scale(1.24);
+  }
+  65% {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.heart-shape {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.heart-shape svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.heart-shape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255,255,255,0.5), transparent 35%),
+    radial-gradient(circle at 65% 30%, rgba(180,220,255,0.22), transparent 40%);
+  opacity: 0.75;
+  animation: bubbleShine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bubbleShine {
+  0%   { transform: scale(1) translate(0, 0); }
+  50%  { transform: scale(1.025, 1.015) translate(2px, -1px); }
+  100% { transform: scale(1) translate(0, 0); }
+}
+
+.liquid-level {
+  transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+.wave-back {
+  fill: #FF8FA3;
+  opacity: 0.58;
+  animation: slideWave 2.8s linear infinite reverse;
+}
+
+.wave-front {
+  fill: #FF6B81;
+  animation: slideWave 1.9s linear infinite;
+}
+
+@keyframes slideWave {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-280px); }
+}
+
+.small-heart {
+  position: absolute;
+  color: #FF8FA3;
+  filter: drop-shadow(0 5px 10px rgba(255,107,129,0.45)) drop-shadow(0 -2px 4px rgba(255,255,255,0.35));
+  z-index: 10;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+.small-heart:hover {
+  transform: scale(1.15);
+  filter: brightness(1.15) drop-shadow(0 6px 14px rgba(255,107,129,0.55)) drop-shadow(0 -2px 5px rgba(255,255,255,0.45));
+}
+
+.float-in {
+  animation: driftAcross 2.8s ease-in-out forwards;
+}
+@keyframes driftAcross {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+
+.progress-bar {
+  width: 260px;
+  height: 10px;
+  background: #f7d9e2;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  margin-left: auto;
+  margin-right: auto;
+  position: relative;
+  z-index: 25;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #e85a87, #f27c9f);
+  border-radius: 5px;
+  transition: width 0.6s ease;
+}
+.counter {
+  font-size: 18px;
+  color: #b84a70;
+  font-weight: 500;
+  text-align: center;
+  position: relative;
+  z-index: 25;
+}
+
+.mwah-text {
+  position: absolute;
+  color: #FF6B81;
+  font-size: 13px;
+  font-weight: bold;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  animation: mwahBurst 0.85s ease-out forwards;
+}
+@keyframes mwahBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, -65%) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -135%) scale(0.95);
+    opacity: 0;
+  }
+}
+
+.heart-container {
+  animation: none;
+}
+.heart-container.pump {
+  animation: pump 0.4s ease-in-out;
+}
+@keyframes pump {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.08); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ✨ COMPLETION BURST EFFECTS (BACK -> FRONT) */
+.complete-bubble {
+  position: absolute;
+  width: var(--bsize, 5px);
+  height: var(--bsize, 5px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), #ff9eb5 60%, #ff6b81 100%);
+  box-shadow: 0 0 6px rgba(255, 107, 129, 0.35);
+  pointer-events: none;
+  z-index: 2;
+  animation: bubbleBurst var(--bdur, 1.35s) cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+@keyframes bubbleBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0.08);
+    opacity: 0;
+  }
+}
+
+.burst-mini-heart {
+  position: absolute;
+  color: #FF6B81;
+  font-size: var(--hsize, 22px);
+  filter: drop-shadow(0 4px 10px rgba(255, 107, 129, 0.45));
+  pointer-events: none;
+  z-index: 3;
+  animation: miniHeartBackToFront var(--hdur, 1.35s) cubic-bezier(0.16, 0.88, 0.32, 1) forwards;
+}
+@keyframes miniHeartBackToFront {
+  0% {
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+    opacity: 0.7;
+    z-index: 2;
+  }
+  35% {
+    opacity: 1;
+    z-index: 3;
+  }
+  55% {
+    z-index: 12;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--hx)), calc(-50% + var(--hy))) scale(1.28) rotate(var(--hrot, 25deg));
+    opacity: 0;
+    z-index: 15;
+  }
+}
+
+.big-mwah {
+  position: absolute;
+  color: #FF4777;
+  font-size: 74px;
+  font-weight: bold;
+  text-shadow: 0 6px 22px rgba(255, 71, 119, 0.28);
+  pointer-events: none;
+  z-index: 40;
+  animation: bigMwahPop 1.6s ease-out forwards;
+}
+@keyframes bigMwahPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0;
+  }
+  35% {
+    transform: translate(-50%, -50%) scale(1.2);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="floating-hearts" id="heartsArea">
+  <div class="heart-container" id="bigHeartContainer">
+    <div class="heart-shape">
+      <svg viewBox="0 0 220 200" aria-label="Empty plump bubble-glass heart shell">
+        <defs>
+          <path
+            id="plumpHeart"
+            d="M110 184
+               C104 184 22 132 14 78
+               C8 39 36 16 68 16
+               C89 16 102 27 110 42
+               C118 27 131 16 152 16
+               C184 16 212 39 206 78
+               C198 132 116 184 110 184 Z"
+          />
+
+          <clipPath id="plumpClip">
+            <use href="#plumpHeart" />
+          </clipPath>
+
+          <radialGradient id="leftLobeSheen" cx="28%" cy="22%" r="48%">
+            <stop offset="0%" stop-color="#F6F2FF" stop-opacity="0.82" />
+            <stop offset="55%" stop-color="#EAE4FA" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="rightLobeSheen" cx="72%" cy="22%" r="48%">
+            <stop offset="0%" stop-color="#FFF5EC" stop-opacity="0.82" />
+            <stop offset="55%" stop-color="#FDE8D8" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+          </radialGradient>
+
+          <radialGradient id="hollowCenter" cx="50%" cy="54%" r="52%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.06" />
+            <stop offset="68%" stop-color="#FFFFFF" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.58" />
+          </radialGradient>
+
+          <linearGradient id="innerRimGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+            <stop offset="35%" stop-color="#F2ECFF" stop-opacity="0.55" />
+            <stop offset="65%" stop-color="#FFF0E4" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.88" />
+          </linearGradient>
+
+          <filter id="rimBlur" x="-15%" y="-15%" width="130%" height="130%">
+            <feGaussianBlur stdDeviation="4.5" />
+          </filter>
+
+          <filter id="softHighlight" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.2" />
+          </filter>
+        </defs>
+
+        <g clip-path="url(#plumpClip)">
+          <g class="liquid-level" id="liquidGroup">
+            <path class="wave-back" d="M0 18 Q70 4 140 18 T280 18 T420 18 T560 18 V260 H0 Z" />
+            <path class="wave-front" d="M0 22 Q70 36 140 22 T280 22 T420 22 T560 22 V260 H0 Z" />
+          </g>
+          <use href="#plumpHeart" fill="url(#hollowCenter)" />
+          <use href="#plumpHeart" fill="url(#leftLobeSheen)" />
+          <use href="#plumpHeart" fill="url(#rightLobeSheen)" />
+          <use href="#plumpHeart" fill="none" stroke="url(#innerRimGrad)" stroke-width="14" filter="url(#rimBlur)" />
+          <path d="M32 68 C31 44 48 28 70 28" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="5.5" stroke-linecap="round" filter="url(#softHighlight)" />
+          <path d="M150 28 C172 28 189 44 188 68" fill="none" stroke="#FFFFFF" stroke-opacity="0.68" stroke-width="4.5" stroke-linecap="round" filter="url(#softHighlight)" />
+        </g>
+
+        <use href="#plumpHeart" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="2.4" stroke-linejoin="round" />
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+<div class="counter"><span id="count">0</span> / 20</div>
+
+<script>
+const total = 20;
+let collected = 0;
+let activeFloating = 0;
+let isComplete = false;
+const MAX_FLOATING = 1;
+
+const liquidGroup = document.getElementById('liquidGroup');
+const progressFill = document.getElementById('progressFill');
+const countText = document.getElementById('count');
+const heartsArea = document.getElementById('heartsArea');
+const bigHeartContainer = document.getElementById('bigHeartContainer');
+
+const mwahAudioTemplate = new Audio('mwah.mp3');
+mwahAudioTemplate.preload = 'auto';
+
+function playMwahAudio() {
+  const sound = mwahAudioTemplate.cloneNode(true);
+  sound.play().catch(() => {});
+}
+
+liquidGroup.style.transform = `translateY(168px)`;
+
+function popHeart(heart) {
+  if (isComplete || heart.dataset.sliced === "true") return;
+  heart.dataset.sliced = "true";
+  collected++;
+  updateProgress();
+  playMwahAudio();
+
+  const areaRect = heartsArea.getBoundingClientRect();
+  const heartRect = heart.getBoundingClientRect();
+  const centerX = heartRect.left - areaRect.left + heartRect.width / 2;
+  const centerY = heartRect.top - areaRect.top + heartRect.height / 2;
+
+  const mwah = document.createElement('div');
+  mwah.className = 'mwah-text';
+  mwah.innerText = 'mwah';
+  mwah.style.left = `${centerX}px`;
+  mwah.style.top = `${centerY}px`;
+
+  heartsArea.appendChild(mwah);
+  setTimeout(() => mwah.remove(), 850);
+
+  heart.style.opacity = "0";
+  heart.style.pointerEvents = "none";
+  setTimeout(() => {
+    if (heart.parentNode) {
+      heart.parentNode.removeChild(heart);
+      activeFloating--;
+    }
+  }, 200);
+
+  bigHeartContainer.classList.add('pump');
+  setTimeout(() => bigHeartContainer.classList.remove('pump'), 400);
+
+  if (!isComplete) {
+    setTimeout(createHeart, 1000);
+  }
+}
+
+function getSpawnAndTravel() {
+  const w = heartsArea.clientWidth || 560;
+  const h = heartsArea.clientHeight || 560;
+  const pad = 55;
+  const side = Math.floor(Math.random() * 8);
+
+  let startX, startY, endX, endY;
+
+  switch (side) {
+    case 0:
+      startX = Math.random() * w;
+      startY = h + pad;
+      endX = startX + (Math.random() - 0.5) * 260;
+      endY = -pad - 40;
+      break;
+    case 1:
+      startX = Math.random() * w;
+      startY = -pad;
+      endX = startX + (Math.random() - 0.5) * 260;
+      endY = h + pad + 40;
+      break;
+    case 2:
+      startX = -pad;
+      startY = Math.random() * h;
+      endX = w + pad + 40;
+      endY = startY + (Math.random() - 0.5) * 260;
+      break;
+    case 3:
+      startX = w + pad;
+      startY = Math.random() * h;
+      endX = -pad - 40;
+      endY = startY + (Math.random() - 0.5) * 260;
+      break;
+    case 4:
+      startX = -pad;
+      startY = -pad;
+      endX = w + pad;
+      endY = h + pad;
+      break;
+    case 5:
+      startX = w + pad;
+      startY = -pad;
+      endX = -pad;
+      endY = h + pad;
+      break;
+    case 6:
+      startX = -pad;
+      startY = h + pad;
+      endX = w + pad;
+      endY = -pad;
+      break;
+    default:
+      startX = w + pad;
+      startY = h + pad;
+      endX = -pad;
+      endY = -pad;
+      break;
+  }
+
+  return {
+    left: startX,
+    top: startY,
+    dx: endX - startX,
+    dy: endY - startY
+  };
+}
+
+function createHeart() {
+  if (isComplete || collected >= total || activeFloating >= MAX_FLOATING) return;
+
+  const h = document.createElement('div');
+  h.className = 'small-heart float-in';
+  h.innerHTML = '♥';
+
+  const size = 42 + Math.random() * 34;
+  const route = getSpawnAndTravel();
+  h.style.fontSize = size + 'px';
+  h.style.left = route.left + 'px';
+  h.style.top = route.top + 'px';
+  h.style.setProperty('--dx', route.dx + 'px');
+  h.style.setProperty('--dy', route.dy + 'px');
+  h.style.pointerEvents = 'auto';
+
+  heartsArea.appendChild(h);
+  activeFloating++;
+
+  const lifeTime = 2800;
+
+  h.addEventListener('click', function() {
+    popHeart(this);
+  });
+
+  setTimeout(() => {
+    if (h.parentNode && h.dataset.sliced !== "true") {
+      h.style.opacity = "0";
+      setTimeout(() => {
+        if (h.parentNode) {
+          h.remove();
+          activeFloating--;
+          if (!isComplete) {
+            createHeart();
+          }
+        }
+      }, 400);
+    }
+  }, lifeTime);
+}
+
+createHeart();
+
+function stopAllAnimations() {
+  isComplete = true;
+  document.querySelectorAll('.small-heart').forEach(h => h.remove());
+  activeFloating = 0;
+
+  // 🎉 GOAL COMPLETE — BURST FROM BACK TO FRONT + BIG MWAH!
+  const centerX = heartsArea.clientWidth / 2;
+  const centerY = heartsArea.clientHeight / 2;
+
+  bigHeartContainer.classList.remove('pump');
+  void bigHeartContainer.offsetWidth;
+  bigHeartContainer.classList.add('burst-pop');
+
+  // Tiny bursting bubbles behind the big heart
+  const bubbleCount = 56;
+  for (let i = 0; i < bubbleCount; i++) {
+    const bubble = document.createElement('div');
+    bubble.className = 'complete-bubble';
+
+    const size = 3 + Math.random() * 5;
+    const angle = (Math.PI * 2 / bubbleCount) * i + (Math.random() - 0.5) * 0.25;
+    const dist = 55 + Math.random() * 175;
+    const dur = (1.05 + Math.random() * 0.65).toFixed(2) + 's';
+
+    bubble.style.left = `${centerX}px`;
+    bubble.style.top = `${centerY}px`;
+    bubble.style.setProperty('--bsize', `${size.toFixed(1)}px`);
+    bubble.style.setProperty('--bx', `${(Math.cos(angle) * dist).toFixed(1)}px`);
+    bubble.style.setProperty('--by', `${(Math.sin(angle) * dist).toFixed(1)}px`);
+    bubble.style.setProperty('--bdur', dur);
+
+    heartsArea.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 1800);
+  }
+
+  // Mini hearts bursting out from behind the big heart and sweeping to the front
+  const miniHeartCount = 14;
+  for (let i = 0; i < miniHeartCount; i++) {
+    const mini = document.createElement('div');
+    mini.className = 'burst-mini-heart';
+    mini.innerText = '♥';
+
+    const size = 18 + Math.random() * 16;
+    const angle = (Math.PI * 2 / miniHeartCount) * i + (Math.random() - 0.5) * 0.35;
+    const dist = 115 + Math.random() * 135;
+    const rot = ((Math.random() - 0.5) * 70).toFixed(0) + 'deg';
+    const dur = (1.15 + Math.random() * 0.45).toFixed(2) + 's';
+
+    mini.style.left = `${centerX}px`;
+    mini.style.top = `${centerY}px`;
+    mini.style.setProperty('--hsize', `${size.toFixed(0)}px`);
+    mini.style.setProperty('--hx', `${(Math.cos(angle) * dist).toFixed(0)}px`);
+    mini.style.setProperty('--hy', `${(Math.sin(angle) * dist).toFixed(0)}px`);
+    mini.style.setProperty('--hrot', rot);
+    mini.style.setProperty('--hdur', dur);
+
+    heartsArea.appendChild(mini);
+    setTimeout(() => mini.remove(), 1750);
+  }
+
+  // Big mwah in the middle
+  const bigMwah = document.createElement('div');
+  bigMwah.className = 'big-mwah';
+  bigMwah.innerText = 'mwah';
+  bigMwah.style.left = `${centerX}px`;
+  bigMwah.style.top = `${centerY}px`;
+  heartsArea.appendChild(bigMwah);
+  setTimeout(() => bigMwah.remove(), 1600);
+}
+
+function updateProgress() {
+  const percent = (collected / total) * 100;
+  const baseStart = 168;
+  const translateYValue = baseStart - (baseStart * (percent / 100));
+  liquidGroup.style.transform = `translateY(${translateYValue}px)`;
+  progressFill.style.width = `${percent}%`;
+  countText.textContent = collected;
+
+  if (collected >= total && !isComplete) {
+    stopAllAnimations();
+  }
+}
+</script>
+</body>
+</html>
